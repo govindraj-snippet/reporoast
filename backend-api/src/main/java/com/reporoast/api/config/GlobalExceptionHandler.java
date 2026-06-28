@@ -60,6 +60,58 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handle authentication runtime exceptions
+     */
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, Object>> handleRuntimeException(RuntimeException ex) {
+        Map<String, Object> error = new HashMap<>();
+
+        // Check if it's an authentication-related error
+        String message = ex.getMessage();
+        if (message != null) {
+            if (message.contains("Email already registered") ||
+                message.contains("Username already taken")) {
+                error.put("status", HttpStatus.CONFLICT.value());
+                error.put("message", message);
+                log.warn("Registration conflict: {}", message);
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+            } else if (message.contains("Bad credentials") ||
+                       message.contains("Authentication failed") ||
+                       message.contains("Unauthorized access")) {
+                error.put("status", HttpStatus.UNAUTHORIZED.value());
+                error.put("message", "Unauthorized access - valid JWT token required");
+                log.warn("Authentication failed: {}", message);
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+            } else if (message.contains("deactivated") ||
+                       message.contains("not active")) {
+                error.put("status", HttpStatus.FORBIDDEN.value());
+                error.put("message", message);
+                log.warn("Account deactivated: {}", message);
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+            } else if (message.contains("User not found")) {
+                error.put("status", HttpStatus.NOT_FOUND.value());
+                error.put("message", message);
+                log.warn("User not found: {}", message);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+            } else if (message.contains("Invalid refresh token") ||
+                       message.contains("Token expired")) {
+                error.put("status", HttpStatus.UNAUTHORIZED.value());
+                error.put("message", message);
+                log.warn("Token validation failed: {}", message);
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+            }
+        }
+
+        // Default runtime exception handling
+        error.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
+        error.put("message", "An unexpected error occurred");
+
+        log.error("Unexpected runtime error", ex);
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
+    /**
      * Handle general exceptions
      */
     @ExceptionHandler(Exception.class)

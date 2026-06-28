@@ -5,6 +5,29 @@ spring:
   application:
     name: repo-roast-api
 
+  # Database Configuration - PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5433/reporadar
+    username: repoadmin
+    password: admin123
+    driver-class-name: org.postgresql.Driver
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # Flyway Migration - ENABLED for testing
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # Kafka Configuration
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -13,6 +36,7 @@ spring:
       properties:
         spring.json.add.type.headers: false
 
+  # Redis Configuration
   data:
     redis:
       host: localhost
@@ -25,9 +49,19 @@ spring:
           min-idle: 0
           max-wait: -1ms
 
+# JWT Configuration
+jwt:
+  secret: jwt-local-dev-key-a8s7d6f5g4h3j2k1l9m0n2b4v6c8x9z0q3w5e7rt9y8u7i6o5p4a3s2d1f2g3h4j5k6l7z8x9c0v1b2n3m4
+  expiration: 900000  # 15 minutes in milliseconds
+  refresh-expiration: 604800000  # 7 days in milliseconds
+
+# Logging Configuration
 logging:
   level:
     com.reporoast: DEBUG
     org.springframework.kafka: INFO
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
